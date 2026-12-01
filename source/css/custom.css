@@ -1103,3 +1103,287 @@
     gap: 6px;
   }
 }
+
+/* =========================================================
+ * PC 宽屏首页饱满度优化 + 首页常用分类直达区 + 首页留言板
+ * ========================================================= */
+@media (min-width: 1280px) {
+  html:not(.hide-aside) .layout {
+    max-width: 1360px;
+    padding: 34px 28px;
+  }
+
+  html:not(.hide-aside) .layout > #aside-content {
+    width: 300px;
+    flex-shrink: 0;
+  }
+
+  html:not(.hide-aside) .layout > div:first-child {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1600px) {
+  html:not(.hide-aside) .layout {
+    max-width: 1460px;
+  }
+}
+
+.btf-home-cat-dock {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--card-box-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.btf-home-cat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.btf-home-cat-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btf-home-cat-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-highlight-color);
+}
+
+.btf-home-cat-sub {
+  font-size: 0.78rem;
+  color: var(--card-meta);
+}
+
+.btf-home-cat-all {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--mint-pastel);
+  color: var(--mint-ink) !important;
+  border: 1px solid var(--mint-border);
+  text-decoration: none !important;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btf-home-cat-all:hover {
+  background: var(--mint-pastel-hover);
+  transform: translateY(-1px);
+}
+
+[data-theme='dark'] .btf-home-cat-all {
+  background: #234230;
+  color: #e4f4e9 !important;
+  border-color: #366449;
+}
+
+.btf-home-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1024px) {
+  .btf-home-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .btf-home-cat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btf-home-cat-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(94, 163, 119, 0.18);
+  text-decoration: none !important;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme='dark'] .btf-home-cat-card {
+  background: rgba(15, 24, 19, 0.78);
+  border-color: rgba(125, 192, 149, 0.16);
+}
+
+.btf-home-cat-card.is-active {
+  cursor: pointer;
+}
+
+.btf-home-cat-card.is-active:hover {
+  transform: translateY(-2px);
+  background: rgba(228, 244, 233, 0.72);
+  border-color: rgba(94, 163, 119, 0.45);
+}
+
+[data-theme='dark'] .btf-home-cat-card.is-active:hover {
+  background: rgba(34, 54, 42, 0.72);
+  border-color: rgba(125, 192, 149, 0.42);
+}
+
+.btf-home-cat-card.is-empty {
+  opacity: 0.56;
+  cursor: default;
+}
+
+.btf-home-cat-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mint-pastel);
+  color: var(--mint-ink);
+  border: 1px solid var(--mint-border);
+}
+
+.btf-home-cat-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+[data-theme='dark'] .btf-home-cat-icon {
+  background: #1d2c24;
+  color: #e4f4e9;
+  border-color: rgba(125, 192, 149, 0.22);
+}
+
+.btf-home-cat-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.btf-home-cat-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-highlight-color);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btf-home-cat-en {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #4f8f67;
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme='dark'] .btf-home-cat-en {
+  color: #8cc9a3;
+}
+
+.btf-home-cat-meta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btf-home-cat-count {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(228, 244, 233, 0.78);
+  color: var(--mint-ink);
+}
+
+.btf-home-cat-card.is-empty .btf-home-cat-count {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--card-meta);
+}
+
+[data-theme='dark'] .btf-home-cat-count {
+  background: rgba(35, 66, 48, 0.6);
+  color: #cde7d5;
+}
+
+[data-theme='dark'] .btf-home-cat-card.is-empty .btf-home-cat-count {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.btf-home-cat-arrow {
+  font-size: 0.85rem;
+  color: var(--card-meta);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.btf-home-cat-card.is-active:hover .btf-home-cat-arrow {
+  color: var(--mint-accent);
+  transform: translate(2px, -2px);
+}
+
+.btf-home-cat-card.is-empty .btf-home-cat-arrow {
+  opacity: 0.35;
+}
+
+/* 首页底部留言板 (Giscus) */
+.btf-home-comments {
+  margin-top: 22px;
+  padding: 20px 22px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--card-box-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.btf-home-comments-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(94, 163, 119, 0.3);
+}
+
+.btf-home-comments-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-highlight-color);
+}
+
+.btf-home-comments-title i {
+  color: var(--mint-accent);
+}
+
+.btf-home-comments-sub {
+  font-size: 0.82rem;
+  color: var(--card-meta);
+}

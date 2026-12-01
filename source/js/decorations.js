@@ -1,7 +1,7 @@
 (function () {
   var UPDATES_LIST = [
+    { date: '2026-12-01', text: '升级 Personal Archive 分类系统，并在首页开放分类直达与留言板' },
     { date: '2026-12-01', text: '优化全屏 Butterfly 界面，定制淡薄荷绿配色与复古小挂件' },
-    { date: '2026-12-01', text: '主题主色调调整为 PANTONE 9063 U 淡薄荷绿 (#E4F4E9)' },
     { date: '2026-11-26', text: '发布《Blog创建说明》，接入 Giscus 评论、搜索与友链' },
     { date: '2026-11-25', text: 'SumiyaのBlog 正式上线运行' }
   ];
@@ -121,6 +121,183 @@
     };
   }
 
+  function extractCategoriesFromDom(listEl, itemSel, linkCls, countCls, nameChildCls) {
+    var actualMap = {};
+    var extraItems = [];
+    if (!listEl) return { actualMap: actualMap, extraItems: extraItems };
+
+    var presetNames = {};
+    for (var i = 0; i < CATEGORY_ARCHIVE_META.length; i++) {
+      presetNames[CATEGORY_ARCHIVE_META[i].name] = true;
+    }
+
+    var listItems = listEl.querySelectorAll(itemSel);
+    for (var j = 0; j < listItems.length; j++) {
+      var li = listItems[j];
+      var link = null;
+      var countEl = null;
+      for (var k = 0; k < li.children.length; k++) {
+        var ch = li.children[k];
+        if (ch.classList.contains(linkCls)) link = ch;
+        if (ch.classList.contains(countCls)) countEl = ch;
+      }
+      if (!link) continue;
+
+      var nameEl = nameChildCls ? link.querySelector('.' + nameChildCls) : null;
+      var countInLink = !countEl && nameChildCls ? link.querySelector('.' + countCls) : null;
+      if (!countEl && countInLink) countEl = countInLink;
+
+      var name = (nameEl ? nameEl.textContent : link.textContent).trim();
+      var href = link.getAttribute('href');
+      var count = countEl ? parseInt(countEl.textContent.trim(), 10) || 0 : 0;
+      actualMap[name] = { name: name, href: href, count: count };
+      if (!presetNames[name]) {
+        extraItems.push({ name: name, href: href, count: count });
+      }
+    }
+
+    return { actualMap: actualMap, extraItems: extraItems };
+  }
+
+  function injectHomeCategoryDock(recentPosts, postItems) {
+    if (document.getElementById('btf-home-categories')) return;
+
+    var asideList = document.getElementById('aside-cat-list');
+    var parsed = extractCategoriesFromDom(
+      asideList,
+      'li.card-category-list-item',
+      'card-category-list-link',
+      'card-category-list-count',
+      'card-category-list-name'
+    );
+
+    var combined = CATEGORY_ARCHIVE_META.map(function (meta, idx) {
+      var found = parsed.actualMap[meta.name];
+      return {
+        name: meta.name,
+        en: meta.en,
+        desc: meta.desc,
+        icon: meta.icon,
+        href: found ? found.href : '',
+        count: found ? found.count : 0,
+        order: idx
+      };
+    });
+
+    for (var i = 0; i < parsed.extraItems.length; i++) {
+      var ext = parsed.extraItems[i];
+      combined.push({
+        name: ext.name,
+        en: 'ARCHIVE',
+        desc: '其他分类文章归档',
+        icon: 'folder',
+        href: ext.href,
+        count: ext.count,
+        order: 100 + i
+      });
+    }
+
+    // 文章多的分类排在最前面，方便直达
+    combined.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.order - b.order;
+    });
+
+    var cardsHtml = combined.map(function (item) {
+      var iconSvg = CATEGORY_ICONS[item.icon] || CATEGORY_ICONS.folder;
+      var hasPosts = item.count > 0 && item.href;
+      var tag = hasPosts ? 'a' : 'div';
+      var attrs = hasPosts
+        ? 'href="' + escapeHtml(item.href) + '" class="btf-home-cat-card is-active" title="' + escapeHtml(item.name + ' · ' + item.desc) + '"'
+        : 'class="btf-home-cat-card is-empty" title="' + escapeHtml(item.name + ' · 暂无文章（' + item.desc + '）') + '"';
+
+      return (
+        '<' + tag + ' ' + attrs + '>' +
+          '<span class="btf-home-cat-icon" aria-hidden="true">' + iconSvg + '</span>' +
+          '<span class="btf-home-cat-text">' +
+            '<span class="btf-home-cat-name">' + escapeHtml(item.name) + '</span>' +
+            '<span class="btf-home-cat-en">' + escapeHtml(item.en) + '</span>' +
+          '</span>' +
+          '<span class="btf-home-cat-meta">' +
+            '<span class="btf-home-cat-count">' + item.count + ' 篇</span>' +
+            '<span class="btf-home-cat-arrow" aria-hidden="true">↗</span>' +
+          '</span>' +
+        '</' + tag + '>'
+      );
+    }).join('');
+
+    var dock = document.createElement('section');
+    dock.id = 'btf-home-categories';
+    dock.className = 'btf-home-cat-dock';
+    dock.innerHTML =
+      '<div class="btf-home-cat-header">' +
+        '<div class="btf-home-cat-heading">' +
+          '<span class="btf-home-cat-title">Personal Archive · 常用分类</span>' +
+          '<span class="btf-home-cat-sub">按文章数量优先展示，点击直达对应专栏</span>' +
+        '</div>' +
+        '<a href="/categories/" class="btf-home-cat-all">全部分类 ↗</a>' +
+      '</div>' +
+      '<div class="btf-home-cat-grid">' + cardsHtml + '</div>';
+
+    recentPosts.insertBefore(dock, postItems);
+  }
+
+  function syncHomeGiscusTheme(theme) {
+    var iframe = document.querySelector('#home-giscus-wrap iframe.giscus-frame');
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      {
+        giscus: {
+          setConfig: {
+            theme: theme === 'dark' ? 'dark' : 'light'
+          }
+        }
+      },
+      'https://giscus.app'
+    );
+  }
+
+  function injectHomeComments(recentPosts) {
+    if (document.getElementById('btf-home-comments')) return;
+
+    var commentBox = document.createElement('section');
+    commentBox.id = 'btf-home-comments';
+    commentBox.className = 'btf-home-comments';
+    commentBox.innerHTML =
+      '<div class="btf-home-comments-head">' +
+        '<div class="btf-home-comments-title"><i class="fas fa-comments"></i><span>留言板 · Guestbook</span></div>' +
+        '<span class="btf-home-comments-sub">欢迎留下脚印、友链申请或随便聊聊 ~</span>' +
+      '</div>' +
+      '<div id="home-giscus-wrap"></div>';
+
+    recentPosts.appendChild(commentBox);
+
+    var wrap = commentBox.querySelector('#home-giscus-wrap');
+    if (wrap) {
+      var currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.setAttribute('data-repo', 'Sumiya114/my-blog');
+      script.setAttribute('data-repo-id', 'R_kgDOV7ljvA');
+      script.setAttribute('data-category-id', 'DIC_kwDOV7ljvM4DMAZ-');
+      script.setAttribute('data-mapping', 'specific');
+      script.setAttribute('data-term', 'home-guestbook');
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'bottom');
+      script.setAttribute('data-theme', currentTheme);
+      script.setAttribute('data-lang', 'zh-CN');
+      script.setAttribute('crossorigin', 'anonymous');
+      script.async = true;
+      wrap.appendChild(script);
+    }
+
+    if (window.btf && typeof window.btf.addGlobalFn === 'function') {
+      window.btf.addGlobalFn('themeChange', syncHomeGiscusTheme, 'homeGiscus');
+    }
+  }
+
   function injectHomeDecorations() {
     var recentPosts = document.getElementById('recent-posts');
     var postItems = recentPosts && recentPosts.querySelector('.recent-post-items');
@@ -135,7 +312,7 @@
         '<div class="btf-marquee-bar">' +
           '<span class="btf-marquee-badge">NOTICE</span>' +
           '<div class="btf-marquee-track">' +
-            '<div class="btf-marquee-text">欢迎来到 Sumiya の Blog — 记录技术折腾、建站笔记与日常随想，欢迎在文章末尾留言交流。</div>' +
+            '<div class="btf-marquee-text">欢迎来到 Sumiya の Blog — 记录技术折腾、建站笔记与日常随想，欢迎在文章末尾或首页留言板交流。</div>' +
           '</div>' +
         '</div>' +
         '<div class="btf-blinkies-row" aria-label="Site Badges">' +
@@ -150,7 +327,10 @@
       recentPosts.insertBefore(strip, postItems);
     }
 
-    // 2. 首页底部：Win98 updates.txt 记事本 + 实时迷你月历
+    // 2. 首页热门分类直达区（按文章数排序）
+    injectHomeCategoryDock(recentPosts, postItems);
+
+    // 3. 首页底部：Win98 updates.txt 记事本 + 实时迷你月历
     if (!document.getElementById('btf-retro-bottom-bento')) {
       var cal = buildCalendarHTML();
       var yearText = getYearProgressText();
@@ -179,6 +359,9 @@
         '</section>';
       recentPosts.appendChild(bento);
     }
+
+    // 4. 首页最下方：Giscus 留言板
+    injectHomeComments(recentPosts);
   }
 
   function injectAsideDecorations() {
@@ -270,34 +453,16 @@
     if (!container || document.getElementById('pa-archive-root')) return;
 
     var rawList = container.querySelector('ul.category-list');
-    var actualMap = {};
-    var extraItems = [];
-    var presetNames = {};
-
-    for (var i = 0; i < CATEGORY_ARCHIVE_META.length; i++) {
-      presetNames[CATEGORY_ARCHIVE_META[i].name] = true;
-    }
-
+    var parsed = extractCategoriesFromDom(
+      rawList,
+      'li.category-list-item',
+      'category-list-link',
+      'category-list-count',
+      null
+    );
+    var actualMap = parsed.actualMap;
+    var extraItems = parsed.extraItems;
     if (rawList) {
-      var listItems = rawList.querySelectorAll('li.category-list-item');
-      for (var j = 0; j < listItems.length; j++) {
-        var li = listItems[j];
-        var link = null;
-        var countEl = null;
-        for (var k = 0; k < li.children.length; k++) {
-          var ch = li.children[k];
-          if (ch.classList.contains('category-list-link')) link = ch;
-          if (ch.classList.contains('category-list-count')) countEl = ch;
-        }
-        if (!link) continue;
-        var name = link.textContent.trim();
-        var href = link.getAttribute('href');
-        var count = countEl ? parseInt(countEl.textContent.trim(), 10) || 0 : 0;
-        actualMap[name] = { name: name, href: href, count: count };
-        if (!presetNames[name]) {
-          extraItems.push({ name: name, href: href, count: count });
-        }
-      }
       rawList.style.display = 'none';
     }
 
