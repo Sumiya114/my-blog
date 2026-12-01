@@ -60,7 +60,7 @@ favicon: https://pub-cb6650ead1b4404c867c3b7e72423746.r2.dev/2026/11/b2d76ff7886
 
 avatar:
   img: https://pub-cb6650ead1b4404c867c3b7e72423746.r2.dev/2026/11/b2d76ff7886a566e9aa2708371df077b.png
-  effect: true
+  effect: false
 
 # Disable all banner images
 disable_top_img: false
