@@ -69,6 +69,12 @@ index_generator:
 # Category & Tag
 default_category: uncategorized
 category_map:
+  技术手记: tech-notes
+  旅途之间: journeys
+  思想碎片: reflections
+  兴趣宇宙: interests
+  灵感收藏: inspirations
+  视觉收藏: gallery
 tag_map:
 
 # Metadata elements
