@@ -1,0 +1,251 @@
+/* =========================================================
+ * SumiyaのBlog - 淡薄荷绿（PANTONE 9063 U / #E4F4E9）主题样式
+ * 单色区块统一为 #E4F4E9 系，保留多色标签云与语法高亮
+ * 兼容日间模式 & 夜间模式 ([data-theme='dark'])
+ * ========================================================= */
+
+:root {
+  --mint-pastel: #e4f4e9;
+  --mint-pastel-hover: #cfe9d7;
+  --mint-border: #bfe0ca;
+  --mint-accent: #5ea377;
+  --mint-ink: #1f3d2b;
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --card-border: rgba(110, 179, 135, 0.24);
+  --card-box-shadow: 0 8px 24px -6px rgba(31, 61, 43, 0.07);
+  --card-hover-box-shadow: 0 14px 32px -6px rgba(94, 163, 119, 0.18);
+}
+
+[data-theme='dark'] {
+  --card-bg: rgba(18, 28, 22, 0.86);
+  --card-border: rgba(125, 192, 149, 0.2);
+  --card-box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+  --card-hover-box-shadow: 0 14px 32px -6px rgba(94, 163, 119, 0.22);
+}
+
+/* 夜间模式全站背景适配 */
+[data-theme='dark'] #web_bg {
+  background: linear-gradient(135deg, #0b1610 0%, #112219 50%, #0d1912 100%) !important;
+}
+
+/* 顶部加载进度条适配淡雅绿调 */
+.pace .pace-progress {
+  background: #7bc496 !important;
+}
+
+/* 全局卡片玻璃拟态与圆角增强 */
+#recent-posts > .recent-post-items > .recent-post-item,
+#aside-content .card-widget,
+.layout > div:first-child:not(.nc) {
+  border-radius: 16px !important;
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* 首页瀑布流文章卡片微动效与层次感 */
+#recent-posts .recent-post-item {
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.28s ease !important;
+}
+
+#recent-posts .recent-post-item:hover {
+  transform: translateY(-4px);
+  border-color: rgba(94, 163, 119, 0.55);
+}
+
+#recent-posts .recent-post-item .recent-post-info .article-title {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* 无封面卡片顶部彩色渐变灯条 */
+#recent-posts .recent-post-item > .recent-post-info.no-cover {
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #5b6ef5, #0ea5e9, #14b8a6) 1;
+}
+
+/* 顶部导航栏：滚动吸顶时增强磨砂玻璃质感 */
+#page-header.nav-fixed #nav {
+  background: rgba(247, 252, 248, 0.82) !important;
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid rgba(110, 179, 135, 0.22);
+}
+
+[data-theme='dark'] #page-header.nav-fixed #nav {
+  background: rgba(15, 28, 20, 0.82) !important;
+  border-bottom: 1px solid rgba(125, 192, 149, 0.18);
+}
+
+/* 导航栏菜单下划线指示动效 */
+#nav .menus_item > a.site-page::after {
+  background-color: #6eb387 !important;
+}
+
+/* 侧边栏个人名片与按钮（采用图二同款 #E4F4E9 + 深墨绿文字确保可读性） */
+#aside-content .card-info .avatar-img {
+  border: 3px solid var(--mint-pastel);
+  box-shadow: 0 4px 16px rgba(94, 163, 119, 0.22);
+}
+
+[data-theme='dark'] #aside-content .card-info .avatar-img {
+  border-color: rgba(125, 192, 149, 0.35);
+}
+
+#aside-content .card-info #card-info-btn {
+  border-radius: 10px !important;
+  background: var(--mint-pastel) !important;
+  color: var(--mint-ink) !important;
+  border: 1px solid var(--mint-border);
+  font-weight: 600;
+  box-shadow: 0 4px 12px -2px rgba(94, 163, 119, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+#aside-content .card-info #card-info-btn:hover {
+  transform: translateY(-2px);
+  background: var(--mint-pastel-hover) !important;
+  box-shadow: 0 6px 16px -2px rgba(94, 163, 119, 0.28);
+}
+
+[data-theme='dark'] #aside-content .card-info #card-info-btn {
+  background: #234230 !important;
+  color: #e4f4e9 !important;
+  border-color: #366449;
+}
+
+[data-theme='dark'] #aside-content .card-info #card-info-btn:hover {
+  background: #2e563f !important;
+}
+
+/* 右下角悬浮按钮采用 #E4F4E9 淡绿底 + 深绿图标文字 */
+#rightside > div > button,
+#rightside > div > a {
+  background-color: var(--mint-pastel) !important;
+  color: var(--mint-ink) !important;
+  border: 1px solid var(--mint-border);
+}
+
+#rightside > div > button:hover,
+#rightside > div > a:hover {
+  background-color: var(--mint-pastel-hover) !important;
+}
+
+[data-theme='dark'] #rightside > div > button,
+[data-theme='dark'] #rightside > div > a {
+  background-color: #234230 !important;
+  color: #e4f4e9 !important;
+  border-color: #366449;
+}
+
+[data-theme='dark'] #rightside > div > button:hover,
+[data-theme='dark'] #rightside > div > a:hover {
+  background-color: #2e563f !important;
+}
+
+/* 侧边栏分类/归档列表悬停 & 文章目录当前激活项 */
+#aside-content .card-archives ul.card-archive-list > .card-archive-list-item a:hover,
+#aside-content .card-categories ul.card-category-list > .card-category-list-item a:hover,
+#aside-content #card-toc .toc-content .toc-link.active {
+  background-color: var(--mint-pastel) !important;
+  color: var(--mint-ink) !important;
+}
+
+#aside-content #card-toc .toc-content .toc-link.active {
+  border-left: 3px solid var(--mint-accent);
+  font-weight: 600;
+}
+
+[data-theme='dark'] #aside-content .card-archives ul.card-archive-list > .card-archive-list-item a:hover,
+[data-theme='dark'] #aside-content .card-categories ul.card-category-list > .card-category-list-item a:hover,
+[data-theme='dark'] #aside-content #card-toc .toc-content .toc-link.active {
+  background-color: #234230 !important;
+  color: #e4f4e9 !important;
+}
+
+/* 分页器当前页码与悬停 */
+#pagination .page-number.current,
+.layout .pagination > *:not(.space):hover {
+  background: var(--mint-pastel) !important;
+  color: var(--mint-ink) !important;
+  border: 1px solid var(--mint-border);
+}
+
+[data-theme='dark'] #pagination .page-number.current,
+[data-theme='dark'] .layout .pagination > *:not(.space):hover {
+  background: #234230 !important;
+  color: #e4f4e9 !important;
+  border-color: #366449;
+}
+
+/* 侧边栏标签云：保留各标签原本的多色文字，仅保留中性浅灰微底衬 */
+#aside-content .card-tag-cloud a {
+  border-radius: 6px;
+  padding: 2px 8px !important;
+  margin: 3px 2px;
+  background: rgba(148, 163, 184, 0.08);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+#aside-content .card-tag-cloud a:hover {
+  transform: translateY(-1px);
+  background: rgba(148, 163, 184, 0.18);
+}
+
+[data-theme='dark'] #aside-content .card-tag-cloud a {
+  background: rgba(148, 163, 184, 0.12);
+}
+
+[data-theme='dark'] #aside-content .card-tag-cloud a:hover {
+  background: rgba(148, 163, 184, 0.22);
+}
+
+/* 文章内部排版：二级标题柔和分割与引用块 #E4F4E9 底色 */
+#article-container h2 {
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(94, 163, 119, 0.35);
+}
+
+#article-container blockquote {
+  border-radius: 0 10px 10px 0 !important;
+  padding: 12px 18px !important;
+  background-color: rgba(228, 244, 233, 0.58) !important;
+}
+
+[data-theme='dark'] #article-container blockquote {
+  background-color: rgba(35, 66, 48, 0.42) !important;
+}
+
+/* 页脚（对应图一位置）：改为图二同款淡绿色 #E4F4E9，文字调整为深绿以保持清晰对比度 */
+#footer {
+  background: #e4f4e9 !important;
+  border-top: 1px solid #cce7d5;
+}
+
+#footer > *,
+#footer .footer-other,
+#footer a {
+  color: #2b4736 !important;
+}
+
+#footer a:hover {
+  color: #166534 !important;
+  text-decoration: underline;
+}
+
+[data-theme='dark'] #footer {
+  background: linear-gradient(135deg, #13251b 0%, #0f1d15 100%) !important;
+  border-top: 1px solid #244230;
+}
+
+[data-theme='dark'] #footer > *,
+[data-theme='dark'] #footer .footer-other,
+[data-theme='dark'] #footer a {
+  color: #cde7d5 !important;
+}
+
+[data-theme='dark'] #footer a:hover {
+  color: #ffffff !important;
+}
