@@ -1,7 +1,8 @@
 (function () {
   var UPDATES_LIST = [
-    { date: '2026-12-01', text: '升级 Personal Archive 分类系统，并在首页开放分类直达与留言板' },
-    { date: '2026-12-01', text: '优化全屏 Butterfly 界面，定制淡薄荷绿配色与复古小挂件' },
+    { date: '2026-12-01', text: '从零 Vibe Coding 上线本地工作台 Blog Studio（R2 传图 / 图文排版 / 一键发布），并发布实战复盘文章' },
+    { date: '2026-12-01', text: '升级 Personal Archive 分类系统与英文短链，首页开放热门分类直达与 Giscus 留言板' },
+    { date: '2026-12-01', text: '全屏 Butterfly 改版为淡薄荷绿 (#E4F4E9) 四叶草手账风，新增像素徽章、Win98 记事本与迷你日历' },
     { date: '2026-11-26', text: '发布《Blog创建说明》，接入 Giscus 评论、搜索与友链' },
     { date: '2026-11-25', text: 'SumiyaのBlog 正式上线运行' }
   ];
