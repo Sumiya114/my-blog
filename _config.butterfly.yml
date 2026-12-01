@@ -270,7 +270,7 @@ footer:
   copyright:
     enable: true
     version: true
-  custom_text: '<div class="btf-footer-stamps"><span class="btf-stamp btf-stamp-pink">★ SUMIYA ★</span><span class="btf-stamp btf-stamp-mint">KAWAII WEB ♡</span><span class="btf-stamp btf-stamp-blue">CLOUDFLARE R2</span><span class="btf-stamp btf-stamp-lav">OBSIDIAN MD</span></div><div class="btf-footer-kaomoji">(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧ 感谢来访我的秘密角落 ~</div>'
+  custom_text: '<div class="btf-footer-stamps"><span class="btf-stamp btf-stamp-mint">SUMIYA.BLOG</span><span class="btf-stamp btf-stamp-blue">HEXO 8.1</span><span class="btf-stamp btf-stamp-lav">BUTTERFLY</span><span class="btf-stamp btf-stamp-peach">OBSIDIAN MD</span></div><div class="btf-footer-motto">至死忠于内心 · Stay true to yourself.</div>'
 
 # --------------------------------------
 # Aside Settings
@@ -298,7 +298,7 @@ aside:
       link: https://github.com/Sumiya114
   card_announcement:
     enable: true
-    content: '<div class="btf-mood-panel"><p class="btf-mood-hello">欢迎来到 <b>Sumiya の 博客小窝</b>！记录生活与技术点滴 (｡･ω･｡)ﾉ♡</p><div class="btf-mood-row"><span class="btf-mood-tag btf-mood-pink">💭 feeling: cozy &amp; creative</span><span class="btf-mood-tag btf-mood-mint">🎵 playing: Lo-Fi / Vocaloid</span><span class="btf-mood-tag btf-mood-lav">✨ status: 持续装修中...</span></div></div>'
+    content: '<div class="btf-mood-panel"><p class="btf-mood-hello">欢迎来到 <b>Sumiya の Blog</b>，这里记录日常折腾、技术笔记与随笔感悟。</p><div class="btf-mood-row"><span class="btf-mood-tag btf-mood-mint">🌿 状态：缓慢更新博客中</span><span class="btf-mood-tag btf-mood-blue">🛠️ 架构：Hexo + Cloudflare</span><span class="btf-mood-tag btf-mood-lav">✨ 信念：至死忠于内心</span></div></div>'
   card_recent_post:
     enable: true
     # If set 0 will show all
