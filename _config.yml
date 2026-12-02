@@ -70,6 +70,7 @@ index_generator:
 default_category: uncategorized
 category_map:
   技术手记: tech-notes
+  日记: diary
   旅途之间: journeys
   思想碎片: reflections
   兴趣宇宙: interests
