@@ -1,5 +1,6 @@
 (function () {
   var UPDATES_LIST = [
+    { date: '2026-12-03', text: '发布数码折腾新文《“新”安卓机：红米 K60 16G 1TB 初见》，并完成全文校对与排版优化' },
     { date: '2026-12-02', text: '新增「日记 (DIARY)」分类并定制专属图标与短链，发布首篇亲笔日记《日记2026年12月2日》' },
     { date: '2026-12-01', text: '从零 Vibe Coding 上线本地工作台 Blog Studio（R2 传图 / 图文排版 / 一键发布），并发布实战复盘文章' },
     { date: '2026-12-01', text: '升级 Personal Archive 分类系统与英文短链，首页开放热门分类直达与 Giscus 留言板' },
