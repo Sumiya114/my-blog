@@ -10,3 +10,6 @@ _multiconfig.yml
 # Obsidian vault configurations and workspace state
 .obsidian/
 **/.obsidian/
+
+# Keep unpublished drafts private
+source/_drafts/

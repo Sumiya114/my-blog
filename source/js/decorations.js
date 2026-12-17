@@ -1,5 +1,6 @@
 (function () {
   var UPDATES_LIST = [
+    { date: '2026-12-13', text: '发布图文游记《11月大阪之旅随手记》，整理收录 66 张大阪街头与旅途瞬间' },
     { date: '2026-12-03', text: '发布数码折腾新文《“新”安卓机：红米 K60 16G 1TB 初见》，并完成全文校对与排版优化' },
     { date: '2026-12-02', text: '新增「日记 (DIARY)」分类并定制专属图标与短链，发布首篇亲笔日记《日记2026年12月2日》' },
     { date: '2026-12-01', text: '从零 Vibe Coding 上线本地工作台 Blog Studio（R2 传图 / 图文排版 / 一键发布），并发布实战复盘文章' },
@@ -16,58 +17,9 @@
     '喝杯茶，随便逛逛吧'
   ];
 
-  // 统一分类元数据（与 blog-studio 保持一致；未命中此映射的新分类自动降级渲染）
-  var CATEGORY_ARCHIVE_META = [
-    {
-      name: '技术手记',
-      en: 'TECH NOTES',
-      desc: '编程 · AI · 数码 · 技术探索',
-      slug: 'tech-notes',
-      icon: 'code'
-    },
-    {
-      name: '日记',
-      en: 'DIARY',
-      desc: '生活 · 随笔 · 心境 · 日常记录',
-      slug: 'diary',
-      icon: 'notebook'
-    },
-    {
-      name: '旅途之间',
-      en: 'JOURNEYS',
-      desc: '旅行 · 城市 · 风景 · 经历',
-      slug: 'journeys',
-      icon: 'globe'
-    },
-    {
-      name: '思想碎片',
-      en: 'REFLECTIONS',
-      desc: '思考 · 观点 · 心理 · 人生',
-      slug: 'reflections',
-      icon: 'brain'
-    },
-    {
-      name: '兴趣宇宙',
-      en: 'INTERESTS',
-      desc: '游戏 · 动漫 · 音乐 · 爱好',
-      slug: 'interests',
-      icon: 'gamepad'
-    },
-    {
-      name: '灵感收藏',
-      en: 'INSPIRATIONS',
-      desc: '灵感 · 奇思妙想 · 有趣发现',
-      slug: 'inspirations',
-      icon: 'lightbulb'
-    },
-    {
-      name: '视觉收藏',
-      en: 'GALLERY',
-      desc: '摄影 · 图片 · 视频 · 视觉作品',
-      slug: 'gallery',
-      icon: 'camera'
-    }
-  ];
+  // 从 Hexo 注入的 source/_data/category_meta.json 读取统一分类元数据；未命中此映射的新分类自动降级渲染
+  var CATEGORY_ARCHIVE_META =
+    Array.isArray(window.__BTF_CATEGORY_META__) ? window.__BTF_CATEGORY_META__ : [];
 
   var CATEGORY_ICONS = {
     code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="13.5" y1="4" x2="10.5" y2="20"/></svg>',
@@ -142,9 +94,10 @@
       presetNames[CATEGORY_ARCHIVE_META[i].name] = true;
     }
 
-    var listItems = listEl.querySelectorAll(itemSel);
-    for (var j = 0; j < listItems.length; j++) {
-      var li = listItems[j];
+    var itemCls = itemSel.replace(/^li\./, '');
+    for (var j = 0; j < listEl.children.length; j++) {
+      var li = listEl.children[j];
+      if (li.tagName !== 'LI' || (itemCls && !li.classList.contains(itemCls))) continue;
       var link = null;
       var countEl = null;
       for (var k = 0; k < li.children.length; k++) {
@@ -310,6 +263,9 @@
   }
 
   function injectHomeDecorations() {
+    var pathname = window.location.pathname || '/';
+    if (pathname !== '/' && pathname !== '/index.html') return;
+
     var recentPosts = document.getElementById('recent-posts');
     var postItems = recentPosts && recentPosts.querySelector('.recent-post-items');
     if (!recentPosts || !postItems) return;

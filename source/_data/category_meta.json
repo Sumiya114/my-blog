@@ -1,0 +1,51 @@
+[
+  {
+    "name": "技术手记",
+    "en": "TECH NOTES",
+    "desc": "编程 · AI · 数码 · 技术探索",
+    "slug": "tech-notes",
+    "icon": "code"
+  },
+  {
+    "name": "日记",
+    "en": "DIARY",
+    "desc": "生活 · 随笔 · 心境 · 日常记录",
+    "slug": "diary",
+    "icon": "notebook"
+  },
+  {
+    "name": "旅途之间",
+    "en": "JOURNEYS",
+    "desc": "旅行 · 城市 · 风景 · 经历",
+    "slug": "journeys",
+    "icon": "globe"
+  },
+  {
+    "name": "思想碎片",
+    "en": "REFLECTIONS",
+    "desc": "思考 · 观点 · 心理 · 人生",
+    "slug": "reflections",
+    "icon": "brain"
+  },
+  {
+    "name": "兴趣宇宙",
+    "en": "INTERESTS",
+    "desc": "游戏 · 动漫 · 音乐 · 爱好",
+    "slug": "interests",
+    "icon": "gamepad"
+  },
+  {
+    "name": "灵感收藏",
+    "en": "INSPIRATIONS",
+    "desc": "灵感 · 奇思妙想 · 有趣发现",
+    "slug": "inspirations",
+    "icon": "lightbulb"
+  },
+  {
+    "name": "视觉收藏",
+    "en": "GALLERY",
+    "desc": "摄影 · 图片 · 视频 · 视觉作品",
+    "slug": "gallery",
+    "icon": "camera"
+  }
+]

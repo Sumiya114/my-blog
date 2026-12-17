@@ -73,10 +73,10 @@
   letter-spacing: 0.01em;
 }
 
-/* 无封面卡片顶部彩色渐变灯条 */
+/* 无封面卡片顶部彩色渐变灯条（淡薄荷绿渐变） */
 #recent-posts .recent-post-item > .recent-post-info.no-cover {
   border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg, #5b6ef5, #0ea5e9, #14b8a6) 1;
+  border-image: linear-gradient(90deg, #9ad3b0, #5ea377, #2f7d4f) 1;
 }
 
 /* 顶部导航栏：滚动吸顶时增强磨砂玻璃质感 */
@@ -1386,4 +1386,43 @@
 .btf-home-comments-sub {
   font-size: 0.82rem;
   color: var(--card-meta);
+}
+
+/* Obsidian Callout 转换后的 .note 标题微调 */
+#article-container .note .btf-callout-title {
+  margin-bottom: 6px;
+  font-size: 0.96em;
+  letter-spacing: 0.01em;
+}
+
+/* 尊重系统的减弱动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .btf-marquee-text {
+    animation: none !important;
+    padding-left: 0 !important;
+    white-space: normal !important;
+  }
+
+  .btf-blink-cursor,
+  .btf-sparkle-particle,
+  .bg-animation::before,
+  .bg-animation::after {
+    animation: none !important;
+  }
+
+  #recent-posts .recent-post-item,
+  .btf-home-cat-card,
+  .btf-home-cat-arrow,
+  .btf-photo-grid img,
+  .pa-item,
+  .pa-arrow {
+    transition: none !important;
+  }
+
+  #recent-posts .recent-post-item:hover,
+  .btf-home-cat-card.is-active:hover,
+  .btf-photo-grid img:hover,
+  .pa-item.is-active:hover {
+    transform: none !important;
+  }
 }

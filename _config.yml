@@ -9,7 +9,7 @@ description: '欢迎来到Sumiya的个人博客，记录生活与技术点滴。
 keywords: 'Sumiya, Blog, 博客, 技术博客'
 author: Sumiya
 language: zh-CN
-timezone: ''
+timezone: 'Asia/Shanghai'
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
@@ -89,7 +89,7 @@ meta_generator: true
 date_format: YYYY-MM-DD
 time_format: HH:mm:ss
 ## updated_option supports 'mtime', 'date', 'empty'
-updated_option: 'mtime'
+updated_option: 'date'
 
 # Pagination
 ## Set per_page to 0 to disable pagination
