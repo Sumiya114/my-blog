@@ -1,5 +1,6 @@
 (function () {
   var UPDATES_LIST = [
+    { date: '2026-12-27', text: '全站评论与首页留言板从 Giscus 迁移至 Waline（Cloudflare Workers + D1），支持免登录昵称留言' },
     { date: '2026-12-13', text: '发布图文游记《11月大阪之旅随手记》，整理收录 66 张大阪街头与旅途瞬间' },
     { date: '2026-12-03', text: '发布数码折腾新文《“新”安卓机：红米 K60 16G 1TB 初见》，并完成全文校对与排版优化' },
     { date: '2026-12-02', text: '新增「日记 (DIARY)」分类并定制专属图标与短链，发布首篇亲笔日记《日记2026年12月2日》' },
@@ -206,19 +207,28 @@
     recentPosts.insertBefore(dock, postItems);
   }
 
-  function syncHomeGiscusTheme(theme) {
-    var iframe = document.querySelector('#home-giscus-wrap iframe.giscus-frame');
-    if (!iframe || !iframe.contentWindow) return;
-    iframe.contentWindow.postMessage(
-      {
-        giscus: {
-          setConfig: {
-            theme: theme === 'dark' ? 'dark' : 'light'
-          }
-        }
-      },
-      'https://giscus.app'
-    );
+  var WALINE_SERVER_URL = 'https://sumiya-waline.sumiya080517.workers.dev';
+  var WALINE_CSS_URL = 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.2/dist/waline.css';
+  var WALINE_JS_URL = 'https://cdn.jsdelivr.net/npm/@waline/client@3.16.2/dist/waline.js';
+
+  function mountHomeWaline(initFn, wrap) {
+    if (!wrap || typeof initFn !== 'function') return;
+    if (window.__btfHomeWaline && typeof window.__btfHomeWaline.destroy === 'function') {
+      try {
+        window.__btfHomeWaline.destroy();
+      } catch (e) {}
+      window.__btfHomeWaline = null;
+    }
+    window.__btfHomeWaline = initFn({
+      el: wrap,
+      serverURL: WALINE_SERVER_URL,
+      path: '/home-guestbook',
+      lang: 'zh-CN',
+      dark: 'html[data-theme="dark"]',
+      pageview: false,
+      comment: false,
+      placeholder: '无需登录，填个昵称就能留下脚印 ~'
+    });
   }
 
   function injectHomeComments(recentPosts) {
@@ -230,36 +240,50 @@
     commentBox.innerHTML =
       '<div class="btf-home-comments-head">' +
         '<div class="btf-home-comments-title"><i class="fas fa-comments"></i><span>留言板 · Guestbook</span></div>' +
-        '<span class="btf-home-comments-sub">欢迎留下脚印、友链申请或随便聊聊 ~</span>' +
+        '<span class="btf-home-comments-sub">无需登录，填个昵称即可留言、换友链或随便聊聊 ~</span>' +
       '</div>' +
-      '<div id="home-giscus-wrap"></div>';
+      '<div id="home-waline-wrap"></div>';
 
     recentPosts.appendChild(commentBox);
 
-    var wrap = commentBox.querySelector('#home-giscus-wrap');
-    if (wrap) {
-      var currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-      var script = document.createElement('script');
-      script.src = 'https://giscus.app/client.js';
-      script.setAttribute('data-repo', 'Sumiya114/my-blog');
-      script.setAttribute('data-repo-id', 'R_kgDOV7ljvA');
-      script.setAttribute('data-category-id', 'DIC_kwDOV7ljvM4DMAZ-');
-      script.setAttribute('data-mapping', 'specific');
-      script.setAttribute('data-term', 'home-guestbook');
-      script.setAttribute('data-strict', '0');
-      script.setAttribute('data-reactions-enabled', '1');
-      script.setAttribute('data-emit-metadata', '0');
-      script.setAttribute('data-input-position', 'bottom');
-      script.setAttribute('data-theme', currentTheme);
-      script.setAttribute('data-lang', 'zh-CN');
-      script.setAttribute('crossorigin', 'anonymous');
-      script.async = true;
-      wrap.appendChild(script);
+    var wrap = commentBox.querySelector('#home-waline-wrap');
+    if (!wrap) return;
+
+    if (window.walineFn) {
+      mountHomeWaline(window.walineFn, wrap);
+      return;
     }
 
-    if (window.btf && typeof window.btf.addGlobalFn === 'function') {
-      window.btf.addGlobalFn('themeChange', syncHomeGiscusTheme, 'homeGiscus');
-    }
+    var cssPromise =
+      window.btf && typeof window.btf.getCSS === 'function'
+        ? window.btf.getCSS(WALINE_CSS_URL)
+        : new Promise(function (resolve) {
+            if (document.querySelector('link[href="' + WALINE_CSS_URL + '"]')) {
+              resolve();
+              return;
+            }
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = WALINE_CSS_URL;
+            link.onload = resolve;
+            link.onerror = resolve;
+            document.head.appendChild(link);
+          });
+
+    cssPromise
+      .then(function () {
+        return import(WALINE_JS_URL);
+      })
+      .then(function (mod) {
+        var initFn = mod.init || (window.Waline && window.Waline.init);
+        if (initFn) {
+          window.walineFn = initFn;
+          mountHomeWaline(initFn, wrap);
+        }
+      })
+      .catch(function (err) {
+        console.warn('[Waline] 首页留言板加载失败:', err);
+      });
   }
 
   function injectHomeDecorations() {
@@ -288,7 +312,7 @@
           '<span class="btf-stamp btf-stamp-lav"><b>BUTTERFLY</b><small>THEME 5.7</small></span>' +
           '<span class="btf-stamp btf-stamp-teal"><b>CLOUDFLARE</b><small>PAGES + R2</small></span>' +
           '<span class="btf-stamp btf-stamp-peach"><b>OBSIDIAN</b><small>MARKDOWN</small></span>' +
-          '<span class="btf-stamp btf-stamp-pink"><b>GISCUS</b><small>COMMENTS</small></span>' +
+          '<span class="btf-stamp btf-stamp-pink"><b>WALINE</b><small>COMMENTS</small></span>' +
           '<a href="/atom.xml" class="btf-stamp btf-stamp-orange" title="RSS 订阅"><b>RSS FEED</b><small>ATOM.XML</small></a>' +
         '</div>';
       recentPosts.insertBefore(strip, postItems);
@@ -327,7 +351,7 @@
       recentPosts.appendChild(bento);
     }
 
-    // 4. 首页最下方：Giscus 留言板
+    // 4. 首页最下方：Waline 留言板
     injectHomeComments(recentPosts);
   }
 

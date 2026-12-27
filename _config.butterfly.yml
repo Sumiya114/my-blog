@@ -556,7 +556,7 @@ comments:
   # Leave it empty if you don't need comments
   # Choose: Disqus/Disqusjs/Livere/Gitalk/Valine/Waline/Utterances/Facebook Comments/Twikoo/Giscus/Remark42/Artalk
   # Format of two comments system : Disqus,Waline
-  use: Giscus
+  use: Waline
   # Display the comment name next to the button
   text: true
   # Lazyload: The comment system will be load when comment element enters the browser's viewport.
@@ -612,11 +612,13 @@ valine:
 # Waline - A simple comment system with backend support fork from Valine
 # https://waline.js.org/
 waline:
-  serverURL:
+  serverURL: 'https://sumiya-waline.sumiya080517.workers.dev'
   bg:
   # Use Waline pageview count as the page view count
   pageview: false
   option:
+    lang: 'zh-CN'
+    placeholder: '无需登录，填个昵称就能留言 ~'
 
 # Utterances
 # https://utteranc.es/
@@ -653,16 +655,13 @@ twikoo:
 # Giscus
 # https://giscus.app/
 giscus:
-  repo: Sumiya114/my-blog
-  repo_id: R_kgDOV7ljvA
-  category_id: DIC_kwDOV7ljvM4DMAZ-
+  repo:
+  repo_id:
+  category_id:
   light_theme: light
   dark_theme: dark
   js:
   option:
-    data-input-position: bottom
-    data-lang: zh-CN
-    data-strict: 0
 
 # Remark42
 # https://remark42.com/docs/configuration/frontend/
