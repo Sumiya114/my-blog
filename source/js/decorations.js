@@ -536,10 +536,212 @@
     container.appendChild(root);
   }
 
+  var WALINE_EMOJI_ALLOWED_HOSTS = {
+    'unpkg.com': '/@waline/emojis@',
+    'cdn.jsdelivr.net': '/npm/@waline/emojis@',
+    'fastly.jsdelivr.net': '/npm/@waline/emojis@',
+    'registry.npmmirror.com': '/@waline/emojis@'
+  };
+
+  function normalizeTrustedEmojiUrl(rawUrl) {
+    if (!rawUrl) return null;
+    var candidate = String(rawUrl).trim();
+    if (candidate.indexOf('//') === 0) {
+      candidate = 'https:' + candidate;
+    }
+    var parsed;
+    try {
+      parsed = new URL(candidate);
+    } catch (e) {
+      return null;
+    }
+    if (parsed.protocol !== 'https:') return null;
+    var expectedPrefix = WALINE_EMOJI_ALLOWED_HOSTS[parsed.hostname];
+    if (!expectedPrefix || parsed.pathname.indexOf(expectedPrefix) !== 0) return null;
+    if (!/\.(png|gif|webp|jpe?g)$/i.test(parsed.pathname)) return null;
+
+    // 国内访问 jsDelivr 通常比 unpkg 更稳定，保持同一版本号路径映射
+    if (parsed.hostname === 'unpkg.com') {
+      return 'https://cdn.jsdelivr.net/npm' + parsed.pathname;
+    }
+    return parsed.href;
+  }
+
+  function createSafeWalineEmojiElement(rawTag) {
+    if (!rawTag || rawTag.length > 512) return null;
+    if (!/^<img\s+[\s\S]*>$/i.test(rawTag)) return null;
+
+    var classMatch = rawTag.match(/\bclass\s*=\s*["“”']([^"“”'<>]+)["“”']/i);
+    if (!classMatch || classMatch[1].trim() !== 'wl-emoji') return null;
+
+    var srcMatch = rawTag.match(/\bsrc\s*=\s*["“”']([^"“”'<>\s]+)["“”']/i);
+    if (!srcMatch) return null;
+
+    var safeSrc = normalizeTrustedEmojiUrl(srcMatch[1]);
+    if (!safeSrc) return null;
+
+    var altMatch = rawTag.match(/\balt\s*=\s*["“”']([^"“”'<>]*)["“”']/i);
+    var img = document.createElement('img');
+    img.className = 'wl-emoji';
+    img.src = safeSrc;
+    img.alt = altMatch ? altMatch[1] : '';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    return img;
+  }
+
+  function repairWalineEmojiInElement(el) {
+    if (!el || !el.textContent || el.textContent.indexOf('<img') === -1 || el.textContent.indexOf('wl-emoji') === -1) {
+      return;
+    }
+
+    // 处理 1：@waline/worker 的 linkify 将 src URL 包成 <a> 的三节点模式
+    // [Text: ...<img class=“wl-emoji” src=“] [A: //unpkg.com/...] [Text: ” alt=“...”>...]
+    var i = 0;
+    while (i + 2 < el.childNodes.length) {
+      var prevNode = el.childNodes[i];
+      var linkNode = el.childNodes[i + 1];
+      var nextNode = el.childNodes[i + 2];
+
+      if (
+        prevNode.nodeType === 3 &&
+        linkNode.nodeType === 1 &&
+        linkNode.tagName === 'A' &&
+        nextNode.nodeType === 3
+      ) {
+        var prevText = prevNode.nodeValue || '';
+        var nextText = nextNode.nodeValue || '';
+        var openIdx = prevText.lastIndexOf('<img ');
+        var closeIdx = nextText.indexOf('>');
+
+        if (openIdx !== -1 && prevText.indexOf('>', openIdx) === -1 && closeIdx !== -1) {
+          var href = linkNode.getAttribute('href') || linkNode.textContent || '';
+          var rawTag = prevText.slice(openIdx) + href + nextText.slice(0, closeIdx + 1);
+          var emojiImg = createSafeWalineEmojiElement(rawTag);
+
+          if (emojiImg) {
+            var before = prevText.slice(0, openIdx);
+            var after = nextText.slice(closeIdx + 1);
+
+            if (before) {
+              prevNode.nodeValue = before;
+              el.insertBefore(emojiImg, linkNode);
+              el.removeChild(linkNode);
+              if (after) {
+                nextNode.nodeValue = after;
+              } else {
+                el.removeChild(nextNode);
+              }
+              i += 1;
+            } else {
+              el.insertBefore(emojiImg, prevNode);
+              el.removeChild(prevNode);
+              el.removeChild(linkNode);
+              if (after) {
+                nextNode.nodeValue = after;
+              } else {
+                el.removeChild(nextNode);
+              }
+            }
+            continue;
+          }
+        }
+      }
+      i += 1;
+    }
+
+    // 处理 2：纯文本节点内未被 linkify 拆分的转义 <img class="wl-emoji" ...>
+    var textRegex = /<img\s+[^>]*>/gi;
+    var j = 0;
+    while (j < el.childNodes.length) {
+      var node = el.childNodes[j];
+      if (node.nodeType === 3 && node.nodeValue && node.nodeValue.indexOf('<img') !== -1) {
+        var text = node.nodeValue;
+        var match;
+        var lastIndex = 0;
+        var frag = null;
+        textRegex.lastIndex = 0;
+
+        while ((match = textRegex.exec(text)) !== null) {
+          var imgEl = createSafeWalineEmojiElement(match[0]);
+          if (!imgEl) continue;
+          if (!frag) frag = document.createDocumentFragment();
+          if (match.index > lastIndex) {
+            frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+          }
+          frag.appendChild(imgEl);
+          lastIndex = match.index + match[0].length;
+        }
+
+        if (frag) {
+          if (lastIndex < text.length) {
+            frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+          }
+          var addedCount = frag.childNodes.length;
+          el.replaceChild(frag, node);
+          j += addedCount;
+          continue;
+        }
+      }
+      j += 1;
+    }
+  }
+
+  function repairAllWalineEmojis(root) {
+    var scope = root || document;
+    var targets = scope.querySelectorAll
+      ? scope.querySelectorAll('.wl-content p, .wl-content li, .wl-content blockquote')
+      : [];
+    for (var i = 0; i < targets.length; i++) {
+      repairWalineEmojiInElement(targets[i]);
+    }
+  }
+
+  function initWalineEmojiFixer() {
+    repairAllWalineEmojis(document);
+    if (window.__btfWalineEmojiObserverInited || typeof MutationObserver !== 'function') return;
+    window.__btfWalineEmojiObserverInited = true;
+
+    var timer = null;
+    var observer = new MutationObserver(function (mutations) {
+      var shouldScan = false;
+      for (var i = 0; i < mutations.length; i++) {
+        var target = mutations[i].target;
+        if (target && target.closest && target.closest('#waline-wrap, #home-waline, .wl-cards, .wl-content')) {
+          shouldScan = true;
+          break;
+        }
+        var added = mutations[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (
+            n.nodeType === 1 &&
+            ((n.matches && n.matches('.wl-cards, .wl-card, .wl-content, #waline-wrap, #home-waline')) ||
+              (n.querySelector && n.querySelector('.wl-content')))
+          ) {
+            shouldScan = true;
+            break;
+          }
+        }
+        if (shouldScan) break;
+      }
+
+      if (!shouldScan) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        timer = null;
+        repairAllWalineEmojis(document);
+      }, 60);
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   function initDecorations() {
     injectHomeDecorations();
     injectAsideDecorations();
     renderPersonalArchiveCategories();
+    initWalineEmojiFixer();
     initSparkles();
   }
 
