@@ -1084,8 +1084,10 @@ css_prefix: true
 inject:
   head:
     - <link rel="stylesheet" href="/css/custom.css">
+    - <link rel="stylesheet" href="/css/music-player.css">
   bottom:
     - <script src="/js/decorations.js"></script>
+    - <script src="/js/music-player.js" defer></script>
 
 # CDN Settings
 # Don't modify the following settings unless you know how they work
